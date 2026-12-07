@@ -58,8 +58,10 @@ class SettingsActivity : ComponentActivity() {
         Credit("Roc Toolkit", "MPL-2.0", "https://github.com/roc-streaming/roc-toolkit"),
         Credit("roc-java", "MIT", "https://github.com/roc-streaming/roc-java"),
         Credit("libuv", "MIT", "https://github.com/libuv/libuv"),
-        Credit("OpenFEC", "CeCILL-C", "http://openfec.org"),
+        Credit("OpenFEC", "CeCILL-C", "https://github.com/roc-streaming/openfec"),
         Credit("SpeexDSP", "BSD-3-Clause", "https://github.com/xiph/speexdsp"),
+        Credit("LLVM libc++", "Apache-2.0 with LLVM exception", "https://libcxx.llvm.org"),
+        Credit("Kotlin and kotlinx.coroutines", "Apache-2.0", "https://kotlinlang.org"),
         Credit("AndroidX and Jetpack Compose", "Apache-2.0", "https://developer.android.com/jetpack/androidx"),
         Credit("Material Symbols", "Apache-2.0", "https://fonts.google.com/icons"),
     )
@@ -138,6 +140,9 @@ class SettingsActivity : ComponentActivity() {
 
                 Section("Open source libraries")
                 credits.forEach { c -> Item(c.name, c.license) { open(c.url) } }
+                Item("Full license texts", "Every third-party license, as shipped in this app") {
+                    startActivity(Intent(this@SettingsActivity, LicensesActivity::class.java))
+                }
 
                 MadeWithLove()
             }

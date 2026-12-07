@@ -1,7 +1,9 @@
 # Taz Roc Cast
 
 Cast your Android phone's audio to any [Roc](https://roc-streaming.org) receiver
-(PipeWire `roc-source`, PulseAudio, `roc-recv`). License: GPL-3.0.
+(PipeWire `roc-source`, PulseAudio, `roc-recv`). License: GPL-3.0. Bundled
+third-party code and its licenses: `THIRD_PARTY_LICENSES.txt` (also shown in the
+app under Settings > Full license texts).
 
 ## Features
 

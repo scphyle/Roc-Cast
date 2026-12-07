@@ -38,6 +38,21 @@ android {
     }
 }
 
+// THIRD_PARTY_LICENSES.txt lives at the repo root; ship it in the APK for the Licenses screen
+abstract class CopyLicenses : DefaultTask() {
+    @get:InputFile abstract val licenses: RegularFileProperty
+    @get:OutputDirectory abstract val outputDir: DirectoryProperty
+    @TaskAction fun copy() {
+        licenses.get().asFile.copyTo(outputDir.file("THIRD_PARTY_LICENSES.txt").get().asFile, overwrite = true)
+    }
+}
+val copyLicenses = tasks.register<CopyLicenses>("copyLicenses") {
+    licenses.set(rootProject.layout.projectDirectory.file("THIRD_PARTY_LICENSES.txt"))
+}
+androidComponents {
+    onVariants { it.sources.assets?.addGeneratedSourceDirectory(copyLicenses, CopyLicenses::outputDir) }
+}
+
 dependencies {
     // Roc sender: roc-java bindings + libroc built from source (see roc/build-libroc.sh)
     implementation(project(":roc"))
