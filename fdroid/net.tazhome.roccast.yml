@@ -19,7 +19,7 @@ Builds:
     submodules: true
     sudo:
       - apt-get update
-      - apt-get install -y scons cmake python3
+      - apt-get install -y scons cmake make ragel python3
     gradle:
       - yes
     rm:

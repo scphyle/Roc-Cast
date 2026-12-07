@@ -5,7 +5,8 @@
 #
 # Usage: roc/build-libroc.sh [abi ...]       (default: arm64-v8a armeabi-v7a x86_64)
 #
-# Needs: git, cmake, python3 (scons is installed into a local venv if missing),
+# Needs: git, cmake, make, python3 (scons is installed into a local venv if missing),
+# ragel (optional; built from the bundled source if missing, needing a host C++ compiler),
 # and the Android NDK (ANDROID_NDK_ROOT, or ANDROID_HOME/ANDROID_SDK_ROOT +
 # NDK_VERSION, or ~/Android/Sdk).
 #
@@ -73,11 +74,19 @@ host_for() {
     esac
 }
 
+# Ragel is a build-time code generator: use the system one if present (F-Droid
+# installs it), else build it from the bundled source, which needs a host C++ compiler.
+thirdparty=libuv,openfec,speexdsp
+command -v ragel >/dev/null || thirdparty+=",ragel"
+
 for abi in "${abis[@]}"; do
     host="$(host_for "$abi")"
     args=(
         -C "$src"
         --compiler=clang
+        # Given explicitly: roc detects it from /usr/bin/gcc or clang, which a
+        # minimal build machine may not have. The NDK path above is linux-x86_64 too.
+        --build=x86_64-pc-linux-gnu
         --host="$host"
         --incdir="$out/include/$abi"
         --libdir="$out/lib/$abi"
@@ -87,7 +96,7 @@ for abi in "${abis[@]}"; do
         --disable-pulseaudio
         --disable-sox
         --disable-openssl
-        --build-3rdparty=libuv,openfec,speexdsp,ragel
+        --build-3rdparty="$thirdparty"
     )
     echo ">>> building libroc for $abi ($host)"
     scons -Q -j"$(nproc)" "${args[@]}"
