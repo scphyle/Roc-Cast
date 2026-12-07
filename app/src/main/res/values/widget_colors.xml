@@ -1,0 +1,7 @@
+<resources>
+    <color name="widget_idle_bg">#FFF3EDF7</color>
+    <color name="widget_idle_fg">#FF1D1B20</color>
+    <color name="widget_idle_fg2">#FF49454F</color>
+    <color name="widget_active_bg">#FFEADDFF</color>
+    <color name="widget_active_fg">#FF21005D</color>
+</resources>

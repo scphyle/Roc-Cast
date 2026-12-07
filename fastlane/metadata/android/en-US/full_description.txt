@@ -1,0 +1,30 @@
+<p>Taz Roc Cast sends the audio your apps are playing (music, video, games) to a <a href="https://roc-streaming.org">Roc</a> receiver on your local network, such as a Linux PC or a whole-house speaker setup running PipeWire's <i>roc-source</i>.</p>
+
+<p><b>Features</b></p>
+<ul>
+<li>Finds receivers on your network automatically (mDNS), or enter one by hand</li>
+<li>One-tap casting from a Quick Settings tile or a resizable home screen widget</li>
+<li>Cast volume on the phone's volume buttons</li>
+<li>Mutes the phone speaker and Bluetooth while casting (optional)</li>
+<li>Per-receiver delay, to line a receiver up with other speakers or a screen</li>
+<li>Picks the fastest network path when a receiver is reachable on several addresses</li>
+<li>Stops by itself if Wi-Fi goes away, and follows a receiver that changes address</li>
+<li>Material You design with light and dark themes</li>
+</ul>
+
+<p><b>Receiver setup</b></p>
+<p>The app sends plain RTP (no FEC), which every Roc receiver accepts. On a PipeWire machine, load <i>libpipewire-module-roc-source</i> with <tt>fec.code = disable</tt>. To have the app find the receiver automatically, announce it with Avahi as a <tt>_roc._udp</tt> service on the source port. The README in the source repository has a ready-made example.</p>
+
+<p><b>Permissions</b></p>
+<ul>
+<li><b>Record audio and screen capture consent:</b> Android requires these to capture other apps' audio. The microphone is never used, and nothing is recorded or stored.</li>
+<li><b>Local network:</b> to find receivers and send audio to them.</li>
+<li><b>Notifications:</b> for the ongoing cast notification with its Stop button.</li>
+</ul>
+
+<p><b>Privacy</b></p>
+<p>No accounts, no analytics, no internet access: the app only talks to devices on your local network. Roc sends audio unencrypted, so use it on networks you trust.</p>
+
+<p>Requires Android 10 or newer. Apps that opt out of audio capture cannot be cast.</p>
+
+<p>Made with love by Taz Home Group.</p>

@@ -1,0 +1,13 @@
+diff --git a/SConstruct b/SConstruct
+index 0765a9c4..632bc15b 100644
+--- a/SConstruct
++++ b/SConstruct
+@@ -712,7 +712,7 @@ env['ROC_PLATFORM'] = meta.platform
+ 
+ # platform version that we build against
+ env['ROC_POSIX_PLATFORM']   = '200809'
+-env['ROC_ANDROID_PLATFORM'] = '21'
++env['ROC_ANDROID_PLATFORM'] = '29'
+ 
+ # macOS target platform version and architecture(s)
+ env['ROC_MACOS_PLATFORM'] = env.ParseMacosPlatform(meta.host, GetOption('macos_platform'))

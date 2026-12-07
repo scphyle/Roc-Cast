@@ -1,0 +1,10 @@
+<resources>
+    <!-- Window theme only (background before Compose draws); the UI theme is RocCastTheme -->
+    <style name="Theme.RocCast" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- Invisible activity behind the tile and widget: only the system prompts show -->
+    <style name="Theme.RocCast.Invisible" parent="android:Theme.Translucent.NoTitleBar">
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+    </style>
+</resources>

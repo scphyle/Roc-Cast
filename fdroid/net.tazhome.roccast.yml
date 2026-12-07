@@ -1,0 +1,58 @@
+Categories:
+  - Cast
+  - Multimedia
+License: GPL-3.0-only
+AuthorName: Taz Home Group
+SourceCode: https://git.tazhome.net/Taz/Roc-Cast
+IssueTracker: https://git.tazhome.net/Taz/Roc-Cast/issues
+
+AutoName: Taz Roc Cast
+
+RepoType: git
+Repo: https://github.com/scphyle/Roc-Cast.git
+
+Builds:
+  - versionName: 0.1.0
+    versionCode: 1
+    commit: v0.1.0
+    subdir: app
+    submodules: true
+    sudo:
+      - apt-get update
+      - apt-get install -y scons cmake python3
+    gradle:
+      - yes
+    rm:
+      - roc/roc-toolkit/3rdparty/_distfiles/tarballs/alsa-lib-1.0.29.tar.bz2
+      - roc/roc-toolkit/3rdparty/_distfiles/tarballs/benchmark_v1.6.1.tar.gz
+      - roc/roc-toolkit/3rdparty/_distfiles/tarballs/cpputest-4.0.tar.gz
+      - roc/roc-toolkit/3rdparty/_distfiles/tarballs/gengetopt-2.22.6.tar.gz
+      - roc/roc-toolkit/3rdparty/_distfiles/tarballs/json-c-0.12-20140410.tar.gz
+      - roc/roc-toolkit/3rdparty/_distfiles/tarballs/libatomic_ops-7.6.10.tar.gz
+      - roc/roc-toolkit/3rdparty/_distfiles/tarballs/libsndfile-1.0.28.tar.gz
+      - roc/roc-toolkit/3rdparty/_distfiles/tarballs/libtool-2.4.6.tar.gz
+      - roc/roc-toolkit/3rdparty/_distfiles/tarballs/libunwind-1.2.1.tar.gz
+      - roc/roc-toolkit/3rdparty/_distfiles/tarballs/openssl-3.0.8.tar.gz
+      - roc/roc-toolkit/3rdparty/_distfiles/tarballs/pulseaudio-10.0.tar.gz
+      - roc/roc-toolkit/3rdparty/_distfiles/tarballs/pulseaudio-11.1.tar.gz
+      - roc/roc-toolkit/3rdparty/_distfiles/tarballs/pulseaudio-12.2.tar.gz
+      - roc/roc-toolkit/3rdparty/_distfiles/tarballs/pulseaudio-13.99.1.tar.gz
+      - roc/roc-toolkit/3rdparty/_distfiles/tarballs/pulseaudio-14.2.tar.gz
+      - roc/roc-toolkit/3rdparty/_distfiles/tarballs/pulseaudio-15.99.1.tar.gz
+      - roc/roc-toolkit/3rdparty/_distfiles/tarballs/pulseaudio-16.1.tar.gz
+      - roc/roc-toolkit/3rdparty/_distfiles/tarballs/pulseaudio-4.0.tar.gz
+      - roc/roc-toolkit/3rdparty/_distfiles/tarballs/pulseaudio-5.0.tar.gz
+      - roc/roc-toolkit/3rdparty/_distfiles/tarballs/pulseaudio-8.0.tar.gz
+      - roc/roc-toolkit/3rdparty/_distfiles/tarballs/sox-14.4.2.tar.gz
+    scanignore:
+      - roc/roc-toolkit/3rdparty/_distfiles/tarballs/libuv-v1.35.0.tar.gz
+      - roc/roc-toolkit/3rdparty/_distfiles/tarballs/openfec_v1.4.2.7.tar.gz
+      - roc/roc-toolkit/3rdparty/_distfiles/tarballs/ragel-6.10.tar.gz
+      - roc/roc-toolkit/3rdparty/_distfiles/tarballs/speexdsp-1.2.0.tar.gz
+    build: ../roc/build-libroc.sh
+    ndk: 28.2.13676358
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: 0.1.0
+CurrentVersionCode: 1

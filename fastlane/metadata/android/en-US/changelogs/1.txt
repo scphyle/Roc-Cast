@@ -1,0 +1,4 @@
+First release.
+* Cast app audio to Roc receivers (plain RTP)
+* Receiver discovery over mDNS, Quick Settings tile, home screen widget
+* Volume buttons, local mute, per-receiver delay, fastest-path selection
