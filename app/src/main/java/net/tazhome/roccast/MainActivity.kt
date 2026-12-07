@@ -76,6 +76,7 @@ class MainActivity : ComponentActivity() {
     // UI state
     private var receivers by mutableStateOf<List<Receiver>>(emptyList())
     private var searchNote by mutableStateOf<String?>(null)
+    private var demoRunning by mutableStateOf(false)
     /** Selected receiver's service name, or [MANUAL]. Saved across launches. */
     private var selected by mutableStateOf<String?>(null)
     private var manualHost by mutableStateOf("")
@@ -113,6 +114,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        if (intent.getBooleanExtra("demo", false)) CastSettings.enableDemo(this)
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         CastService.loadVolume(this)
@@ -122,7 +124,8 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             RocCastTheme {
-                val running by CastService.runningFlow.collectAsStateWithLifecycle()
+                val realRunning by CastService.runningFlow.collectAsStateWithLifecycle()
+                val running = realRunning || demoRunning
                 val volume by CastService.volumeStepFlow.collectAsStateWithLifecycle()
                 CastScreen(running = running, volume = volume)
             }
@@ -148,6 +151,7 @@ class MainActivity : ComponentActivity() {
 
     private fun startDiscovery() {
         searchNote = null
+        if (CastSettings.demo) { onReceivers(CastSettings.DEMO_RECEIVERS); return }
         discovery.start()
     }
 
@@ -162,7 +166,7 @@ class MainActivity : ComponentActivity() {
 
     private fun select(name: String) {
         selected = name
-        prefs.edit { putString("receiver", name) }
+        if (!CastSettings.demo) prefs.edit { putString("receiver", name) }
     }
 
     @OptIn(ExperimentalMaterial3Api::class)
@@ -196,7 +200,10 @@ class MainActivity : ComponentActivity() {
                 ReceiverCard(enabled = !running)
                 VolumeCard(volume, running)
                 Button(
-                    onClick = { if (running) stopCast() else beginCast() },
+                    onClick = {
+                        if (CastSettings.demo) demoRunning = !demoRunning
+                        else if (running) stopCast() else beginCast()
+                    },
                     modifier = Modifier.fillMaxWidth().height(56.dp),
                     colors = if (running) {
                         ButtonDefaults.buttonColors(
