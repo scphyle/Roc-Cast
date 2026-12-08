@@ -1,0 +1,64 @@
+name: Release to Taz Home Apps
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  release:
+    runs-on: android
+    steps:
+      - uses: actions/checkout@v4
+        with: { submodules: recursive }
+
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+
+      - uses: android-actions/setup-android@v3
+
+      # ---------- APP-SPECIFIC STEPS (native libs, codegen, etc.) ----------
+      - name: Check tag matches versionName
+        run: |
+          ver="$(sed -n 's/^ *versionName = "\(.*\)"/\1/p' app/build.gradle.kts)"
+          [ "v$ver" = "$GITHUB_REF_NAME" ] || { echo "tag $GITHUB_REF_NAME != versionName $ver"; exit 1; }
+
+      - name: Install native build tools
+        run: |
+          SUDO=; [ "$(id -u)" -eq 0 ] || SUDO=sudo
+          $SUDO apt-get update
+          $SUDO apt-get install -y --no-install-recommends scons cmake make ragel python3
+
+      - name: Install NDK
+        run: sdkmanager --install "ndk;28.2.13676358"
+
+      - name: Build libroc
+        run: ANDROID_NDK_ROOT="$ANDROID_HOME/ndk/28.2.13676358" roc/build-libroc.sh
+      # ---------------------------------------------------------------------
+
+      - name: Decode signing key
+        run: echo "${{ secrets.ANDROID_KEYSTORE_B64 }}" | base64 -d > "$RUNNER_TEMP/release.jks"
+
+      - name: Build signed release
+        env:
+          RELEASE_STORE_FILE: ${{ runner.temp }}/release.jks
+          RELEASE_STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: ./gradlew --no-daemon assembleRelease
+
+      # app-release.apk only exists when signed (unsigned is app-release-unsigned.apk)
+      - name: Name the APK
+        id: apk
+        run: |
+          src=app/build/outputs/apk/release/app-release.apk
+          dst="${{ github.event.repository.name }}-${GITHUB_REF_NAME}.apk"
+          cp "$src" "$dst" && echo "path=$dst" >> "$GITHUB_OUTPUT"
+
+      - uses: https://git.tazhome.net/Taz/ci-actions/fdroid-publish@main
+        with:
+          apk: ${{ steps.apk.outputs.path }}
+          ssh_key: ${{ secrets.FDROID_PUBLISH_KEY }}
+          known_hosts: ${{ secrets.VOYAGER_KNOWN_HOSTS }}
+
+      - name: Clean up
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks"

@@ -22,8 +22,22 @@ android {
         }
     }
 
+    // Release signing for the Gitea release workflow (.gitea/workflows/release.yml).
+    // Without RELEASE_STORE_FILE (local builds, F-Droid) the release APK is unsigned.
+    signingConfigs {
+        System.getenv("RELEASE_STORE_FILE")?.let { store ->
+            create("release") {
+                storeFile = file(store)
+                storePassword = System.getenv("RELEASE_STORE_PASSWORD")
+                keyAlias = System.getenv("RELEASE_KEY_ALIAS")
+                keyPassword = System.getenv("RELEASE_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
