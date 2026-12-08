@@ -43,14 +43,74 @@ NDK r28c (28.2.13676358), cmake, python3.
 Pick a receiver from the list (or enter one), Start casting, allow the capture
 prompt.
 
-## Receiver setup
+## Receiver setup (Linux)
 
-PipeWire: load `libpipewire-module-roc-source` with `fec.code = disable` and a
-source port (10001 below), then link its node wherever the audio should play.
+Any Linux machine running PipeWire can be a receiver: a desktop, a laptop, or a
+small box wired to speakers. These steps make it play whatever the phone casts
+on its default output, and show up in the app by name.
 
-For the app to find a receiver, announce it with Avahi
-(`/etc/avahi/services/roc-cast.service`; Avahi picks it up without a restart).
-`<name>` is what the app shows:
+### 1. Check for PipeWire
+
+    pactl info | grep "Server Name"
+
+It should say `PulseAudio (on PipeWire ...)`. Most current distros (Ubuntu
+22.10+, Debian 12+, Fedora 34+, Arch) use PipeWire by default.
+
+### 2. Install the Roc module and Avahi
+
+Debian / Ubuntu:
+
+    sudo apt install libpipewire-0.3-modules avahi-daemon
+
+Arch:
+
+    sudo pacman -S pipewire-roc avahi
+    sudo systemctl enable --now avahi-daemon
+
+Other distros: install the package that provides
+`libpipewire-module-roc-source.so`, plus Avahi.
+
+### 3. Add the Roc receiver to PipeWire
+
+Create `~/.config/pipewire/pipewire.conf.d/roc-cast.conf`:
+
+```
+context.modules = [
+  { name = libpipewire-module-roc-source
+    flags = [ nofail ]
+    args = {
+      local.ip = 0.0.0.0
+      local.source.port = 10001
+      local.repair.port = 10002
+      local.control.port = 10003
+      fec.code = disable
+      sess.latency.msec = 100
+      source.name = "Roc Cast"
+      source.props = {
+        node.name = "roc-cast"
+        node.description = "Roc Cast"
+      }
+    }
+  }
+]
+```
+
+`fec.code = disable` must stay: the app sends plain RTP, and a receiver
+expecting FEC plays it as a loud buzz. Then restart PipeWire:
+
+    systemctl --user restart pipewire pipewire-pulse wireplumber
+    wpctl status | grep roc-cast        # should list the roc-cast stream
+
+The "Roc Cast" stream plays on the default output. To send it somewhere else,
+move it in `pavucontrol` (Playback tab) or your desktop's sound settings.
+
+On a headless box with no one logged in, keep the user's PipeWire running after
+boot with `sudo loginctl enable-linger $USER`.
+
+### 4. Announce it so the app can find it
+
+Create `/etc/avahi/services/roc-cast.service` (Avahi picks it up without a
+restart). `<name>` is what the app shows:
 
 ```xml
 <?xml version="1.0" standalone="no"?>
@@ -65,13 +125,36 @@ For the app to find a receiver, announce it with Avahi
 </service-group>
 ```
 
-A receiver on the network through several interfaces (say wired and Wi-Fi) is
-announced on all of them; the app pings each address and uses the fastest. To pin
-it to one, set `allow-interfaces=` in `avahi-daemon.conf`.
+Skip this step if you'd rather type the receiver's IP and port 10001 into the app.
 
-Lower latency on the receiver, if needed: `sess.latency.msec` (default 100;
-lower means more dropouts on poor Wi-Fi), and a smaller `node.latency` on the
-roc-source node.
+### 5. Open the firewall
+
+The audio arrives on UDP 10001, and discovery uses mDNS on UDP 5353. With ufw,
+allowing only your local network (adjust the subnet):
+
+    sudo ufw allow from 192.168.1.0/24 to any port 10001 proto udp
+    sudo ufw allow from 192.168.1.0/24 to any port 5353 proto udp
+
+### 6. Cast
+
+Open the app, pick the receiver, tap Start casting and allow the capture prompt.
+
+### Troubleshooting
+
+* **Receiver not in the list:** mDNS is blocked or Avahi isn't running
+  (`systemctl status avahi-daemon`). Some routers block mDNS between Wi-Fi and
+  wired, or on guest networks. Enter the IP and port 10001 by hand instead.
+* **Loud buzz:** FEC mismatch. Check `fec.code = disable` and restart PipeWire.
+* **Casting but silent:** the firewall drops UDP 10001, or the "Roc Cast" stream
+  is muted or routed to the wrong output (check `pavucontrol`).
+* **Several network paths:** a receiver on the network through several
+  interfaces (say wired and Wi-Fi) is announced on all of them; the app pings each
+  address and uses the fastest. To pin it to one, set `allow-interfaces=` in
+  `/etc/avahi/avahi-daemon.conf`.
+* **Lower latency:** reduce `sess.latency.msec` (default 100; lower means more
+  dropouts on poor Wi-Fi), and set a smaller `node.latency` in `source.props`.
+* **Several receivers out of sync:** set a per-receiver delay in the app's
+  Settings.
 
 ## Security and privacy
 

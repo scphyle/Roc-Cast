@@ -14,7 +14,7 @@ Repo: https://github.com/scphyle/Roc-Cast.git
 Builds:
   - versionName: 0.1.0
     versionCode: 1
-    commit: v0.1.0
+    commit: 897cdd4fe4c2b32f730aeca4ffa8c5a927303e64
     subdir: app
     submodules: true
     sudo:
