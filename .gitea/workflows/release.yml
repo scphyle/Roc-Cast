@@ -16,10 +16,14 @@ jobs:
       - uses: android-actions/setup-android@v3
 
       # ---------- APP-SPECIFIC STEPS (native libs, codegen, etc.) ----------
+      # vX.Y.Z must equal versionName; a suffix (v0.1.0-house1) marks an in-house test build
       - name: Check tag matches versionName
         run: |
           ver="$(sed -n 's/^ *versionName = "\(.*\)"/\1/p' app/build.gradle.kts)"
-          [ "v$ver" = "$GITHUB_REF_NAME" ] || { echo "tag $GITHUB_REF_NAME != versionName $ver"; exit 1; }
+          case "$GITHUB_REF_NAME" in
+            "v$ver"|"v$ver"-*) ;;
+            *) echo "tag $GITHUB_REF_NAME does not match versionName $ver"; exit 1 ;;
+          esac
 
       - name: Install native build tools
         run: |
